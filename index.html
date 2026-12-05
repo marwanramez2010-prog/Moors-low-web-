@@ -1,0 +1,544 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moore's Law & Server Power | Evolution & Physical Limits</title>
+  <!-- مكتبة Chart.js للرسم البياني الخاص بالطالب الثاني -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary: #1e3a5f;
+      --accent: #2b6cb0;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* شريط التنقل العلوي */
+    header {
+      background-color: var(--primary);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    nav {
+      background: #152944;
+      padding: 0.75rem 2rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: #63b3ed;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .section-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .student-badge {
+      display: inline-block;
+      background: #ebf4ff;
+      color: var(--primary);
+      border: 1px solid #bee3f8;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    h2 {
+      color: var(--primary);
+      margin-bottom: 0.8rem;
+      font-size: 1.4rem;
+    }
+
+    .intro-text {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* تنسيق الخط الزمني - Student 1 */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      border-left: 3px solid var(--accent);
+      margin-top: 1.5rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.8rem;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 1.2rem;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -2.55rem;
+      top: 1.3rem;
+      width: 14px;
+      height: 14px;
+      background-color: var(--primary);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .era-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .era-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .energy-tag {
+      background-color: #e6fffa;
+      color: #234e52;
+      border: 1px solid #81e6d9;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    /* تنسيق العوائق الفيزيائية - Student 2 */
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .challenge-card {
+      background: #f8fafc;
+      border-left: 4px solid #c53030;
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1.2rem;
+      border-radius: 6px;
+    }
+
+    .challenge-card h3 {
+      color: #9b2c2c;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .chart-wrapper {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1.2rem;
+      margin-top: 1rem;
+    }
+
+    .chart-caption {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.8rem;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Moore's Law and Server Power</h1>
+    <p>Processor Efficiency vs. Rising Computing Demand — Research Project</p>
+  </header>
+
+  <nav>
+    <a href="#student1">1. Computer Evolution & Energy Efficiency</a>
+    <a href="#student2">2. Physical Limits & Moore's Law Chart</a>
+  </nav>
+
+  <main class="container">
+
+    <!-- ================= STUDENT 1 SECTION ================= -->
+    <section id="student1" class="section-box">
+      <span class="student-badge">Student 1 (Marwan Ramez Mohamed Mohamed) — Evolution of Computing</span>
+      <h2>Evolution of Computer Processors & Energy per Computation</h2>
+      <p class="intro-text">
+        From the 1940s to modern data centers, computing hardware has gone through four major technological shifts. Each transition dramatically reduced physical size while cutting the electrical energy needed for a single calculation.
+      </p>
+
+      <div class="timeline">
+        <!-- Stage 1 -->
+        <div class="timeline-item">
+          <div class="era-header">
+            <span class="era-title">1940s – 1950s: Vacuum Tubes (1st Generation)</span>
+            <span class="energy-tag">Energy/Op: ~10<sup>-2</sup> Joules (Very High)</span>
+          </div>
+          <p>
+            Early computers like ENIAC used thousands of glass vacuum tubes as switches. They consumed massive amounts of electricity (over 150 kW), generated extreme heat, and burned out frequently, resulting in very low energy efficiency per operation.
+          </p>
+        </div>
+
+        <!-- Stage 2 -->
+        <div class="timeline-item">
+          <div class="era-header">
+            <span class="era-title">1950s – 1960s: Discrete Transistors (2nd Generation)</span>
+            <span class="energy-tag">Energy/Op: ~10<sup>-5</sup> Joules (1,000x Better)</span>
+          </div>
+          <p>
+            Replacing bulky vacuum tubes with solid-state semiconductor transistors shrank computer sizes and eliminated the need for heating filaments. Power consumption dropped sharply while switching speeds increased.
+          </p>
+        </div>
+
+        <!-- Stage 3 -->
+        <div class="timeline-item">
+          <div class="era-header">
+            <span class="era-title">1960s – 1970s: Integrated Circuits / ICs (3rd Generation)</span>
+            <span class="energy-tag">Energy/Op: ~10<sup>-8</sup> Joules</span>
+          </div>
+          <p>
+            Engineers placed multiple transistors, resistors, and capacitors onto a single silicon chip. Shorter electrical pathways meant less resistance, faster signal travel, and much lower energy wasted per logic operation.
+          </p>
+        </div>
+
+        <!-- Stage 4 -->
+        <div class="timeline-item">
+          <div class="era-header">
+            <span class="era-title">1970s – Present: Microprocessors & VLSI (4th Generation+)</span>
+            <span class="energy-tag">Energy/Op: ~10<sup>-12</sup> Joules (Picojoules)</span>
+          </div>
+          <p>
+            Modern server processors pack billions of nanometer-scale transistors onto a single die. Following Dennard scaling and Moore's Law, energy per computation dropped by billions of times compared to 1940s machines, enabling today's cloud servers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STUDENT 2 SECTION ================= -->
+    <section id="student2" class="section-box">
+      <span class="student-badge">Student 2 (Adham Ehab Mohamed El-Araby) — Physical Limits of Transistors</span>
+      <h2>Physical Challenges Threatening Transistor Scaling</h2>
+      <p class="intro-text">
+        As transistors shrink below 5 nanometers, classical physics limits begin to break down. Simply making transistors smaller no longer guarantees lower server power consumption.
+      </p>
+
+      <div class="challenges-grid">
+        <div class="challenge-card">
+          <h3>1. Quantum Tunneling & Leakage Currents</h3>
+          <p>
+            When insulating layers inside a transistor become only a few atoms thick, electrons can "leak" through barriers even when the switch is turned off. This static power leakage wastes electricity constantly in idle and active server chips.
+          </p>
+        </div>
+
+        <div class="challenge-card">
+          <h3>2. Heat Dissipation & Power Density</h3>
+          <p>
+            Packing billions of switching transistors into a tiny area concentrates thermal energy (high heat flux). Without expensive liquid or advanced air cooling, processors overheat and must throttle their clock speeds, limiting efficiency gains.
+          </p>
+        </div>
+      </div>
+
+      <h3>Moore's Law: Transistor Count Growth (1971 – 2024)</h3>
+      <div class="chart-wrapper">
+        <canvas id="mooresLawChart" height="120"></canvas>
+        <p class="chart-caption">
+          Logarithmic scale showing the approximate doubling of transistors per microprocessor roughly every two years.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Project 1: Moore's Law and Server Power | Prepared by Student 1 & Student 2
+  </footer>
+
+  <script>
+    // إعداد الرسم البياني لقانون مور (Student 2)
+    const ctx = document.getElementById('mooresLawChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['1971 (Intel 4004)', '1978 (8086)', '1989 (486)', '1999 (Pentium III)', '2008 (Core i7)', '2017 (EPYC)', '2024 (Modern Server CPU)'],
+        datasets: [{
+          label: 'Transistor Count per Chip',
+          data: [2300, 29000, 1180000, 9500000, 731000000, 19200000000, 100000000000],
+          borderColor: '#1e3a5f',
+          backgroundColor: 'rgba(43, 108, 176, 0.15)',
+          borderWidth: 3,
+          pointBackgroundColor: '#2b6cb0',
+          pointRadius: 5,
+          fill: true,
+          tension: 0.2
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            type: 'logarithmic',
+            title: {
+              display: true,
+              text: 'Number of Transistors (Log Scale)'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Year & Representative Processor'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top'
+          }
+        }
+      }
+    });
+  </script>
+<!-- ================= STUDENT 3 SECTION ================= -->
+    <section id="student3" class="section-box">
+      <span class="student-badge">Student 3 (Yassin Mohamed Ahmed) — Digital Demand & Electronic Survey (2010–2025)</span>
+      <h2>Growth in Cloud, AI & Digital Services vs. Data Center Energy</h2>
+      <p class="intro-text">
+        Between 2010 and 2025, everyday reliance on smartphones, cloud storage, streaming, and artificial intelligence expanded rapidly. Even when per-chip efficiency improves, rising compute volume increases total energy demand in data centers.
+      </p>
+
+      <div class="challenges-grid">
+        <div class="challenge-card" style="border-left-color: #2b6cb0;">
+          <h3 style="color: #1e3a5f;">Cloud & Everyday Digital Habits</h3>
+          <p>
+            Continuous photo backups, video streaming, messaging, and remote work keep servers active around the clock, multiplying network traffic and storage operations compared to 2010.
+          </p>
+        </div>
+
+        <div class="challenge-card" style="border-left-color: #2b6cb0;">
+          <h3 style="color: #1e3a5f;">AI & Data Center Power (2010–2025)</h3>
+          <p>
+            Training and running modern AI models requires dense clusters of high-power accelerators, making power availability and cooling major constraints for data centers.
+          </p>
+        </div>
+      </div>
+
+      <h3>Quick Electronic Survey: Daily Digital & Cloud Dependence</h3>
+      <p class="intro-text" style="margin-bottom: 1rem;">
+        Test the interactive survey below with classmates or friends to estimate daily digital reliance and see an instant summary:
+      </p>
+
+      <form id="digitalSurveyForm" style="background:#f8fafc; border:1px solid #e2e8f0; padding:1.2rem; border-radius:6px;">
+        <div style="margin-bottom: 1rem;">
+          <label for="screenHours" style="font-weight: 600; display:block; margin-bottom:0.4rem;">
+            1. Average daily hours using smartphones/computers connected to cloud services:
+          </label>
+          <select id="screenHours" style="padding:0.45rem; border-radius:4px; border:1px solid #cbd5e1; width:100%; max-width:340px;">
+            <option value="1">Less than 2 hours</option>
+            <option value="2" selected>2 – 5 hours</option>
+            <option value="3">More than 5 hours</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label for="aiUsage" style="font-weight: 600; display:block; margin-bottom:0.4rem;">
+            2. How often do you use AI tools or cloud-heavy apps (cloud drive, HD streaming, AI assistants)?
+          </label>
+          <select id="aiUsage" style="padding:0.45rem; border-radius:4px; border:1px solid #cbd5e1; width:100%; max-width:340px;">
+            <option value="1">Rarely / Weekly</option>
+            <option value="2" selected>Daily for basic tasks</option>
+            <option value="3">Heavily every day</option>
+          </select>
+        </div>
+
+        <button type="submit" style="background:#1e3a5f; color:#fff; border:none; padding:0.6rem 1.2rem; border-radius:5px; font-weight:600; cursor:pointer;">
+          Calculate Dependence Level
+        </button>
+
+        <div id="surveyResult" style="margin-top: 1rem; font-weight: 600; color: #1e3a5f;"></div>
+      </form>
+    </section>
+
+    <!-- ================= STUDENT 4 SECTION ================= -->
+    <section id="student4" class="section-box">
+      <span class="student-badge">Student 4 (Seif Mohamed Anwar) — Server Comparison (2010 vs. Modern)</span>
+      <h2>2010 Server vs. Modern Server: Performance, Memory & Power</h2>
+      <p class="intro-text">
+        Comparing a typical 2010 rack server with a modern server using metrics like throughput and efficiency benchmarks (such as <strong>SPECpower_ssj2008</strong>, which measures performance per watt across load levels) shows huge gains in compute per watt, alongside higher total rack power when densely packed.
+      </p>
+
+      <div style="overflow-x: auto; margin-bottom: 1.2rem;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.95rem; background:#fff;">
+          <thead>
+            <tr style="background:#1e3a5f; color:#fff; text-align:left;">
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">Aspect</th>
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">~2010 Server (Example)</th>
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">Modern Server (Example)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">Performance (Ops/sec)</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Lower core counts & clock/IPC throughput per socket</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Much higher multi-core throughput & specialized instructions</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">Memory Capacity</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Smaller RAM capacity (e.g., tens of GBs, DDR3 era)</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Far larger memory capacity & bandwidth (hundreds of GBs to TBs, DDR5)</td>
+            </tr>
+            <tr>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">Power & SPECpower_ssj2008</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Lower perf/watt ratio; noticeable idle power draw</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Much higher perf/watt (ssj_ops/W) at scale, though high peak wattage</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">Cooling & Design (Qualitative)</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Mostly traditional air cooling; simpler power delivery</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Advanced airflow management; liquid/cold-plate cooling in dense racks</td>
+            </tr>
+            <tr>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">Software & Workload Management</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Basic virtualization; fewer dynamic power-saving states</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Smart workload scheduling, containerization & fine-grained sleep states</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="font-size:0.9rem; color:#4b5563;">
+        <strong>Source Reliability Note:</strong> Prefer official vendor datasheets, SPEC benchmark reports, and peer-reviewed or energy-agency analyses over unverified blog claims, and verify whether numbers reflect peak or average load.
+      </p>
+    </section>
+
+    <!-- ================= STUDENT 5 SECTION ================= -->
+    <section id="student5" class="section-box">
+      <span class="student-badge">Student 5 (Fares Mohamed Abdelsalam) — Specialized Processors (GPU / TPU)</span>
+      <h2>Role & Limits of GPUs and TPUs After Moore's Law Slowdown</h2>
+      <p class="intro-text">
+        As general-purpose CPU scaling slowed, specialized accelerators like <strong>GPUs</strong> (parallel matrix/graphics compute) and <strong>TPUs</strong> (tensor/AI-focused workloads) improved energy efficiency per task for parallel and AI workloads. However, they face limits such as memory bandwidth bottlenecks, high thermal design power (TDP), and being less flexible for general sequential tasks.
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.95rem; background:#fff;">
+          <thead>
+            <tr style="background:#1e3a5f; color:#fff; text-align:left;">
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">Processor / Approach</th>
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">Energy Efficiency Impact</th>
+              <th style="padding:0.75rem; border:1px solid #cbd5e1;">Main Constraints & Limits</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">General-Purpose CPU</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Good for varied/sequential tasks; lower efficiency for massive AI math</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Slower per-core scaling; high energy cost per AI operation</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">GPU (Graphics Processing Unit)</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">High throughput & better energy per parallel/AI task</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">High power draw per card, heat & cooling demands, high cost</td>
+            </tr>
+            <tr>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1; font-weight:600;">TPU / AI ASICs</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Very high efficiency for specific tensor/ML operations</td>
+              <td style="padding:0.7rem; border:1px solid #cbd5e1;">Task-specific (less general purpose), high development/deployment scale needed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Project 1: Moore's Law and Server Power | Complete Team Edition (Students 1–5)
+  </footer>
+
+  <script>
+    // سكريبت الاستبيان التفاعلي الخاص بالطالب الثالث (Student 3)
+    const surveyForm = document.getElementById('digitalSurveyForm');
+    if (surveyForm) {
+      surveyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const hours = Number(document.getElementById('screenHours').value);
+        const ai = Number(document.getElementById('aiUsage').value);
+        const score = hours + ai;
+        const resultEl = document.getElementById('surveyResult');
+
+        if (score <= 2) {
+          resultEl.textContent = 'Result: Low daily cloud/AI load — relatively light personal server demand.';
+        } else if (score <= 4) {
+          resultEl.textContent = 'Result: Moderate daily cloud/AI load — steady everyday data center usage.';
+        } else {
+          resultEl.textContent = 'Result: High daily cloud/AI load — heavy continuous reliance on cloud & AI infrastructure.';
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
